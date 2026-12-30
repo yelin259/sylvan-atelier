@@ -1,0 +1,1438 @@
+/* =============================================================================
+   Sylvan Atelier · 无缝通透液态玻璃 × 双色专业数学教辅排印
+   Obsidian Desktop Theme by yelin259 · v1.3.0 · 2026-12-30
+
+   v1.3.0 深度打磨（基于真机 16:10 截图精确校准）：
+   1. 修复 @font-face "SylvanWenKai" 字重声明为单基准 font-weight: 400 + font-synthesis: weight style，
+      既 100% 锁死纯正霞鹜文楷（零黑体回退），又彻底激活 Chromium 原生亚像素合成真粗体；
+   2. 全面精修正文层次：默认启用 V3 同款「碧青柔光底纹 + 真粗文楷」（另备朱砂印泥红 / 松烟翠青 / 纯墨真粗
+      共 4 档可秒切），并强化 H2/H3 标题区分、普鲁士蓝斜体、朱砂微光下划线、冷青边框行内代码胶囊与 6 色水彩高亮；
+   3. 撤除亮色底图白纱，正文玻璃透度降至 0.50 / 侧栏 0.34 / 磨砂模糊 12px / 饱和度 152%，
+      碧海晴空与海蓝灰原哀真正通透漫透正文区且保持高对比锐利可读；
+   4. 修复 3 万字长文档实时预览滚动卸载 H2 后出现 0.3 / 0.4 编号的虚挂问题（无前置 H2 时自动降级为 § 节号）。
+   ============================================================================= */
+
+/* @settings
+
+name: Sylvan Atelier（无缝液态玻璃 × LaTeX 顶刊）
+id: sylvan-atelier
+settings:
+  - id: sa-sec-glass
+    title: 一、液态玻璃与画境背景
+    type: heading
+    level: 2
+    collapsed: false
+
+  - id: sa-glass-blur
+    title: 液态玻璃磨砂模糊度
+    description: 玻璃高斯模糊半径（默认 12px；调低海湾轮廓更清澈，调高文字更沉稳）
+    type: variable-number-slider
+    default: 12
+    min: 0
+    max: 40
+    step: 1
+    format: px
+
+  - id: sa-glass-sat
+    title: 液态玻璃色彩通透度
+    description: 透光玻璃背后的色彩增益（默认 152%）
+    type: variable-number-slider
+    default: 152
+    min: 100
+    max: 185
+    step: 4
+    format: '%'
+
+  - id: sa-light-pane-alpha
+    title: 亮色 · 正文玻璃不透明度
+    description: 默认 0.50（碧海晴空清透漫透正文区；调低更透，调高更白）
+    type: variable-number-slider
+    default: 0.50
+    min: 0.24
+    max: 0.94
+    step: 0.02
+
+  - id: sa-light-rail-alpha
+    title: 亮色 · 侧栏与顶栏玻璃不透明度
+    description: 默认 0.34（清透冰海玻璃侧栏，背景流动感最明显）
+    type: variable-number-slider
+    default: 0.34
+    min: 0.16
+    max: 0.88
+    step: 0.02
+
+  - id: sa-dark-pane-alpha
+    title: 暗色 · 正文深海玻璃不透明度
+    description: 默认 0.50（灰原哀海蓝画境通透浮现，正文锐利护眼）
+    type: variable-number-slider
+    default: 0.50
+    min: 0.24
+    max: 0.92
+    step: 0.02
+
+  - id: sa-dark-rail-alpha
+    title: 暗色 · 侧栏与顶栏玻璃不透明度
+    description: 默认 0.32（边缘清晰透出海蓝水彩画境）
+    type: variable-number-slider
+    default: 0.32
+    min: 0.16
+    max: 0.84
+    step: 0.02
+
+  - id: sa-no-bg-light
+    title: 亮色切换纯净无图模式
+    description: 关闭白天底图，回归极净纯白学术纸面
+    type: class-toggle
+    default: false
+
+  - id: sa-no-bg-dark
+    title: 暗色切换纯净无图模式
+    description: 关闭深夜底图，回归低眩光深海灰蓝纯暗夜
+    type: class-toggle
+    default: false
+
+  - id: sa-custom-bg-light
+    title: 亮色自定义壁纸（CSS url）
+    description: 留空使用内置 4K 碧海晴空；可填 url("https://...") 或替换本地图重跑 build.py
+    type: variable-text
+    default: ''
+
+  - id: sa-custom-bg-dark
+    title: 暗色自定义壁纸（CSS url）
+    description: 留空使用内置海蓝水彩灰原哀；可填 url("https://...") 或替换本地图重跑 build.py
+    type: variable-text
+    default: ''
+
+  - id: sa-sec-latex
+    title: 二、专业数学教辅 × LaTeX 学术排印
+    type: heading
+    level: 2
+    collapsed: false
+
+  - id: sa-enable-numbering
+    title: 开启 H2/H3/H4 数学教材自动编号（仅阅读视图）
+    description: 默认关闭（H2 前保留纯衬线 § 节标，避免与 #07 / 一、 冲突）；开启后阅读视图升级为纯正 § 1 / 1.1 / 1.1.1，也可单篇用 cssclasses: [latex-num] 开启
+    type: class-toggle
+    default: false
+
+  - id: sa-disable-eq-numbering
+    title: 关闭展示公式右侧自动编号 (1)
+    description: 默认开启阅读视图 $$...$$ 公式右侧自动编号
+    type: class-toggle
+    default: false
+
+  - id: sa-disable-title-center
+    title: 关闭顶刊居中主标题
+    description: 默认文件标题与 H1 居中排布；勾选后恢复左对齐
+    type: class-toggle
+    default: false
+
+  - id: sa-disable-latex-lists
+    title: 关闭 LaTeX 多级列表标记（– / (a)）
+    description: 默认启用学术多级列表符号与树状引导线
+    type: class-toggle
+    default: false
+
+  - id: sa-bold-style
+    title: 高密 **加粗** 风格
+    description: 全部采用纯正霞鹜文楷真粗体（零黑体回退）
+    type: class-select
+    default: sa-bold-tint
+    options:
+      - label: 普鲁士深靛墨 + 下三分之一细蓝晕（默认推荐，高教社双色教材感）
+        value: sa-bold-tint
+      - label: 淡鸢尾紫蓝细底纹 + 纯墨真粗（柔和雅致，冷调和谐）
+        value: sa-bold-iris
+      - label: 朱砂红墨 + 轻绯底纹（强对比批注感）
+        value: sa-bold-vermilion
+      - label: 松烟翠青墨真粗文楷（清透无底纹）
+        value: sa-bold-ink
+      - label: 纯墨真粗文楷（极简零染色）
+        value: sa-bold-clean
+
+  - id: sa-line-width
+    title: 正文阅读版心宽度
+    description: 缩减行宽开启时的内容最大宽度（默认 840px）
+    type: variable-number-slider
+    default: 840
+    min: 680
+    max: 1120
+    step: 20
+    format: px
+
+  - id: sa-line-height
+    title: 中文正文行高
+    description: 霞鹜文楷长文高密笔记舒适行距（默认 1.80）
+    type: variable-number-slider
+    default: 1.80
+    min: 1.55
+    max: 2.05
+    step: 0.02
+
+  - id: sa-sec-chrome
+    title: 三、工作区降噪
+    type: heading
+    level: 2
+    collapsed: true
+
+  - id: sa-disable-compact-props
+    title: 关闭紧凑属性面板
+    description: 默认收紧 YAML 属性栏减少顶部占位
+    type: class-toggle
+    default: false
+
+  - id: sa-hide-ribbon
+    title: 隐藏左侧窄功能图标条（Ribbon）
+    description: 追求极致干净画面时可隐藏最左侧垂直图标条
+    type: class-toggle
+    default: false
+
+  - id: sa-hide-status
+    title: 隐藏底部状态栏
+    description: 隐藏右下角字数与状态栏条
+    type: class-toggle
+    default: false
+
+*/
+
+/* ---------------------------------------------------------------------------
+   00 纯正霞鹜文楷基准绑定（仅声明 400 基准，既锁死文楷零黑体回退，又激活原生真粗体）
+   --------------------------------------------------------------------------- */
+@font-face {
+  font-family: "SylvanWenKai";
+  src: local("LXGW WenKai GB Medium"), local("LXGW WenKai GB"), local("霞鹜文楷 GB Medium"), local("霞鹜文楷 GB");
+  font-weight: 400;
+  font-style: normal;
+}
+
+/* ---------------------------------------------------------------------------
+   01 字体与基础 Design Tokens
+   --------------------------------------------------------------------------- */
+body {
+  --sa-font-body: "SylvanWenKai", "LXGW WenKai GB", "霞鹜文楷 GB", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  --sa-font-heading: "SylvanWenKai", "LXGW WenKai GB", "霞鹜文楷 GB", "PingFang SC", sans-serif;
+  --sa-font-num: "Baskerville", "Iowan Old Style", "Georgia", "Times New Roman", serif;
+  --sa-font-ui: "SylvanWenKai", "LXGW WenKai GB", "霞鹜文楷 GB", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  --sa-font-mono: "SF Mono", Menlo, Monaco, Consolas, ui-monospace, "SylvanWenKai", monospace;
+
+  --sa-glass-blur: 12px;
+  --sa-glass-sat: 152%;
+  --sa-light-pane-alpha: 0.50;
+  --sa-light-rail-alpha: 0.34;
+  --sa-dark-pane-alpha: 0.50;
+  --sa-dark-rail-alpha: 0.32;
+  --sa-line-width: 840px;
+  --sa-line-height: 1.80;
+  --sa-transition: 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+
+  --font-text-theme: var(--sa-font-body);
+  --font-interface-theme: var(--sa-font-ui);
+  --font-monospace-theme: var(--sa-font-mono);
+  --line-height-normal: var(--sa-line-height);
+  --line-height-tight: 1.4;
+  --file-line-width: var(--sa-line-width);
+  --bold-weight: 700;
+  --p-spacing: 0.88rem;
+  font-synthesis: weight style;
+
+  --radius-s: 5px;
+  --radius-m: 8px;
+  --radius-l: 11px;
+  --radius-xl: 13px;
+  --callout-radius: 9px;
+  --code-radius: 8px;
+  --embed-border-radius: 8px;
+  --image-radius: 8px;
+  --checkbox-radius: 4px;
+  --tag-radius: 5px;
+  --tab-radius: 8px;
+  --tab-radius-active: 8px;
+  --tab-curve: 0px;
+  --button-radius: 7px;
+  --input-radius: 8px;
+  --modal-radius: 13px;
+}
+
+/* ---------- 白天亮色：16:10 碧海晴空通透液态玻璃 × 松烟青绿 LaTeX 顶刊 ---------- */
+.theme-light {
+  --sa-stage-fallback: #c8e0ee;
+  --sa-bg-active: var(--sa-custom-bg-light, var(--sa-bg-light-default));
+  /* 零底图白纱：透度完全交给液态玻璃层，彻底释放海湾层次与色彩流动 */
+  --sa-bg-wash: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0) 100%);
+  --sa-bg-pos: center center;
+
+  --sa-pane-bg: rgba(250, 253, 255, var(--sa-light-pane-alpha));
+  --sa-rail-bg: rgba(242, 249, 253, var(--sa-light-rail-alpha));
+  --sa-chrome-bg: rgba(244, 250, 254, calc(var(--sa-light-rail-alpha) + 0.05));
+  --sa-inset-bg: rgba(255, 255, 255, 0.16);
+  --sa-inset-bg-hover: rgba(255, 255, 255, 0.30);
+  --sa-modal-bg: rgba(250, 253, 255, 0.90);
+  --sa-popover-bg: rgba(250, 253, 255, 0.94);
+
+  /* 清透玻璃折射边与轻墨细线，避免出现厚白贴纸感 */
+  --sa-glass-border: rgba(255, 255, 255, 0.54);
+  --sa-inset-border: rgba(18, 60, 72, 0.13);
+  --sa-pop-shadow: 0 14px 36px rgba(14, 42, 68, 0.16), 0 0 0 1px rgba(255, 255, 255, 0.72);
+
+  --sa-ink-strong: #0a1821;
+  --sa-ink: #12212b;
+  --sa-ink-semi: #243946;
+  --sa-ink-muted: #3c5463;
+  --sa-ink-faint: #587282;
+
+  --sa-hair: rgba(14, 36, 52, 0.14);
+  --sa-hair-strong: rgba(14, 36, 52, 0.25);
+  --sa-booktabs-heavy: #0f2029;
+  --sa-booktabs-mid: rgba(15, 32, 41, 0.54);
+  --sa-booktabs-row: rgba(15, 32, 41, 0.11);
+
+  --sa-accent: #14635d;
+  --sa-accent-rgb: 20, 99, 93;
+  --sa-accent-deep: #0b5650;
+  --sa-accent-soft: rgba(20, 99, 93, 0.21);
+  --sa-bold-fg: #123e73;
+  --sa-bold-wash: rgba(36, 98, 168, 0.20);
+  --sa-bold-iris-wash: rgba(114, 102, 196, 0.23);
+  --sa-bold-vermilion-wash: rgba(214, 92, 68, 0.20);
+  --sa-accent-2: #1b508f;
+  --sa-underline: #b83a27;
+  --sa-underline-bg: rgba(184, 58, 39, 0.06);
+  --sa-vermilion: #942a1e;
+  --sa-terracotta: #b84a27;
+  --sa-amber: #8a5e1e;
+
+  --sa-tab-active-bg: rgba(255, 255, 255, 0.72);
+  --sa-tab-active-border: rgba(255, 255, 255, 0.88);
+  --sa-nav-active-bg: rgba(255, 255, 255, 0.64);
+  --sa-nav-active-fg: #0b4d47;
+  --sa-nav-hover-bg: rgba(255, 255, 255, 0.38);
+
+  --sa-mk-yellow: rgba(246, 202, 72, 0.56);
+  --sa-mk-blue: rgba(74, 152, 224, 0.36);
+  --sa-mk-green: rgba(58, 174, 134, 0.36);
+  --sa-mk-red: rgba(226, 98, 86, 0.32);
+  --sa-mk-purple: rgba(145, 108, 196, 0.30);
+  --sa-mk-orange: rgba(242, 162, 68, 0.38);
+  --sa-mk-gray: rgba(24, 42, 54, 0.14);
+  --sa-mk-pink: rgba(218, 110, 165, 0.30);
+
+  --sa-inline-code-fg: #0b514b;
+  --sa-inline-code-bg: rgba(20, 99, 93, 0.12);
+  --sa-inline-code-border: rgba(20, 99, 93, 0.19);
+  --sa-code-bg: rgba(246, 252, 254, 0.28);
+  --sa-code-border: rgba(18, 60, 72, 0.13);
+  --sa-code-fg: #142730;
+  --sa-tok-kw: #14635d;
+  --sa-tok-fn: #1c5496;
+  --sa-tok-str: #24724a;
+  --sa-tok-cm: #5c7682;
+  --sa-tok-num: #a64626;
+  --sa-tok-imp: #b83a27;
+
+  --sa-c-accent: 20, 99, 93;
+  --sa-c-info: 28, 84, 150;
+  --sa-c-tip: 28, 122, 102;
+  --sa-c-warn: 170, 108, 24;
+  --sa-c-danger: 184, 58, 39;
+  --sa-c-purple: 110, 82, 162;
+  --sa-c-quote: 66, 90, 104;
+  --sa-c-bg-alpha: 0.065;
+}
+
+/* ---------- 深夜暗色：海蓝水彩灰原哀无缝液态玻璃 × 月海冰蓝 LaTeX 顶刊 ---------- */
+.theme-dark {
+  --sa-stage-fallback: #0c1726;
+  --sa-bg-active: var(--sa-custom-bg-dark, var(--sa-bg-dark-default));
+  --sa-bg-wash: radial-gradient(ellipse at 54% 22%, rgba(20, 46, 80, 0.02), rgba(8, 16, 28, 0.22));
+  --sa-bg-pos: center 14%;
+
+  --sa-pane-bg: rgba(13, 23, 38, var(--sa-dark-pane-alpha));
+  --sa-rail-bg: rgba(11, 20, 34, var(--sa-dark-rail-alpha));
+  --sa-chrome-bg: rgba(12, 21, 35, calc(var(--sa-dark-rail-alpha) + 0.05));
+  --sa-inset-bg: rgba(8, 16, 28, 0.22);
+  --sa-inset-bg-hover: rgba(16, 28, 46, 0.38);
+  --sa-modal-bg: rgba(15, 25, 41, 0.90);
+  --sa-popover-bg: rgba(15, 25, 41, 0.94);
+
+  --sa-glass-border: rgba(190, 224, 255, 0.16);
+  --sa-inset-border: rgba(190, 224, 255, 0.16);
+  --sa-pop-shadow: 0 16px 44px rgba(0, 0, 0, 0.54), 0 0 0 1px rgba(190, 224, 255, 0.18);
+
+  --sa-ink-strong: #f6faff;
+  --sa-ink: #e8f1fa;
+  --sa-ink-semi: #cde0f4;
+  --sa-ink-muted: #9eb9d4;
+  --sa-ink-faint: #7c98b6;
+
+  --sa-hair: rgba(192, 224, 255, 0.14);
+  --sa-hair-strong: rgba(192, 224, 255, 0.28);
+  --sa-booktabs-heavy: rgba(224, 240, 255, 0.84);
+  --sa-booktabs-mid: rgba(192, 224, 255, 0.40);
+  --sa-booktabs-row: rgba(192, 224, 255, 0.12);
+
+  --sa-accent: #84c2f7;
+  --sa-accent-rgb: 132, 194, 247;
+  --sa-accent-deep: #9ad4ff;
+  --sa-accent-soft: rgba(132, 194, 247, 0.28);
+  --sa-bold-fg: #a6d4ff;
+  --sa-bold-wash: rgba(120, 178, 245, 0.25);
+  --sa-bold-iris-wash: rgba(154, 146, 236, 0.26);
+  --sa-bold-vermilion-wash: rgba(238, 120, 96, 0.24);
+  --sa-accent-2: #7cd8cc;
+  --sa-underline: #7cd8cc;
+  --sa-underline-bg: rgba(124, 216, 204, 0.10);
+  --sa-vermilion: #ffbfb0;
+  --sa-terracotta: #eb987e;
+  --sa-amber: #e6c185;
+
+  --sa-tab-active-bg: rgba(132, 186, 240, 0.24);
+  --sa-tab-active-border: rgba(188, 224, 255, 0.34);
+  --sa-nav-active-bg: rgba(132, 186, 240, 0.22);
+  --sa-nav-active-fg: #f5faff;
+  --sa-nav-hover-bg: rgba(132, 186, 240, 0.12);
+
+  --sa-mk-yellow: rgba(238, 198, 98, 0.38);
+  --sa-mk-blue: rgba(114, 182, 242, 0.36);
+  --sa-mk-green: rgba(102, 208, 186, 0.36);
+  --sa-mk-red: rgba(240, 126, 118, 0.36);
+  --sa-mk-purple: rgba(186, 154, 232, 0.34);
+  --sa-mk-orange: rgba(242, 178, 98, 0.36);
+  --sa-mk-gray: rgba(220, 236, 252, 0.16);
+  --sa-mk-pink: rgba(234, 142, 190, 0.34);
+
+  --sa-inline-code-fg: #bce0ff;
+  --sa-inline-code-bg: rgba(132, 194, 247, 0.16);
+  --sa-inline-code-border: rgba(132, 194, 247, 0.26);
+  --sa-code-bg: rgba(7, 13, 24, 0.54);
+  --sa-code-border: rgba(192, 224, 255, 0.16);
+  --sa-code-fg: #dce9f7;
+  --sa-tok-kw: #8dc7fa;
+  --sa-tok-fn: #76cfc4;
+  --sa-tok-str: #e6c185;
+  --sa-tok-cm: #708aa6;
+  --sa-tok-num: #c9a7eb;
+  --sa-tok-imp: #f08e84;
+
+  --sa-c-accent: 132, 194, 247;
+  --sa-c-info: 132, 194, 247;
+  --sa-c-tip: 118, 207, 196;
+  --sa-c-warn: 230, 193, 133;
+  --sa-c-danger: 238, 134, 124;
+  --sa-c-purple: 186, 156, 232;
+  --sa-c-quote: 153, 180, 207;
+  --sa-c-bg-alpha: 0.12;
+}
+
+/* ---------------------------------------------------------------------------
+   02 Obsidian 原生变量映射
+   --------------------------------------------------------------------------- */
+.theme-light,
+.theme-dark {
+  --background-primary: transparent;
+  --background-primary-alt: var(--sa-inset-bg);
+  --background-secondary: transparent;
+  --background-secondary-alt: var(--sa-chrome-bg);
+  --background-modifier-border: var(--sa-hair);
+  --background-modifier-border-hover: var(--sa-hair-strong);
+  --background-modifier-border-focus: var(--sa-accent);
+  --background-modifier-form-field: var(--sa-inset-bg);
+  --background-modifier-hover: var(--sa-nav-hover-bg);
+  --background-modifier-active-hover: var(--sa-nav-active-bg);
+  --background-modifier-error: var(--sa-underline);
+
+  --text-normal: var(--sa-ink);
+  --text-muted: var(--sa-ink-muted);
+  --text-faint: var(--sa-ink-faint);
+  --text-accent: var(--sa-accent);
+  --text-accent-hover: var(--sa-accent-deep);
+  --text-selection: rgba(var(--sa-accent-rgb), 0.22);
+  --text-highlight-bg: var(--sa-mk-yellow);
+  --text-on-accent: #ffffff;
+
+  --color-accent: var(--sa-accent);
+  --color-accent-1: var(--sa-accent);
+  --color-accent-2: var(--sa-accent-deep);
+  --interactive-accent: var(--sa-accent);
+  --interactive-accent-hover: var(--sa-accent-deep);
+  --interactive-normal: var(--sa-inset-bg);
+  --interactive-hover: var(--sa-inset-bg-hover);
+
+  --inline-title-font: var(--sa-font-heading);
+  --inline-title-size: 1.78em;
+  --inline-title-weight: 700;
+  --inline-title-color: var(--sa-ink-strong);
+  --inline-title-line-height: 1.35;
+
+  --h1-font: var(--sa-font-heading);
+  --h1-size: 1.60em;
+  --h1-weight: 700;
+  --h1-color: var(--sa-ink-strong);
+  --h1-line-height: 1.36;
+
+  --h2-font: var(--sa-font-heading);
+  --h2-size: 1.34em;
+  --h2-weight: 700;
+  --h2-color: var(--sa-ink-strong);
+  --h2-line-height: 1.42;
+
+  --h3-font: var(--sa-font-heading);
+  --h3-size: 1.16em;
+  --h3-weight: 700;
+  --h3-color: var(--sa-accent-deep);
+  --h3-line-height: 1.44;
+
+  --h4-font: var(--sa-font-heading);
+  --h4-size: 1.03em;
+  --h4-weight: 700;
+  --h4-color: var(--sa-accent-2);
+
+  --h5-size: 0.98em;
+  --h5-weight: 700;
+  --h5-color: var(--sa-ink-muted);
+
+  --h6-size: 0.94em;
+  --h6-weight: 700;
+  --h6-color: var(--sa-ink-faint);
+
+  --bold-color: var(--sa-accent-deep);
+  --italic-color: var(--sa-accent-2);
+
+  --link-color: var(--sa-accent);
+  --link-color-hover: var(--sa-accent-deep);
+  --link-decoration: underline;
+  --link-decoration-hover: underline;
+  --link-decoration-thickness: 1px;
+  --link-external-color: var(--sa-accent-2);
+  --link-external-color-hover: var(--sa-accent);
+  --link-unresolved-color: var(--sa-ink-muted);
+  --link-unresolved-opacity: 0.78;
+  --link-unresolved-decoration-style: dashed;
+
+  --blockquote-border-thickness: 3px;
+  --blockquote-border-color: var(--sa-accent);
+  --blockquote-background-color: var(--sa-inset-bg);
+  --blockquote-color: var(--sa-ink-semi);
+  --blockquote-font-style: normal;
+
+  --hr-color: var(--sa-hair-strong);
+  --hr-thickness: 1px;
+
+  --list-marker-color: var(--sa-accent);
+  --list-marker-color-hover: var(--sa-accent-deep);
+  --list-marker-color-collapsed: var(--sa-terracotta);
+  --indentation-guide-color: rgba(var(--sa-accent-rgb), 0.22);
+  --indentation-guide-color-active: rgba(var(--sa-accent-rgb), 0.46);
+
+  --checkbox-color: var(--sa-accent);
+  --checkbox-color-hover: var(--sa-accent-deep);
+  --checkbox-border-color: var(--sa-ink-faint);
+  --checkbox-border-color-hover: var(--sa-accent);
+  --checkbox-marker-color: #ffffff;
+  --checklist-done-color: var(--sa-ink-faint);
+
+  --tag-background: rgba(var(--sa-accent-rgb), 0.12);
+  --tag-background-hover: rgba(var(--sa-accent-rgb), 0.20);
+  --tag-border-width: 0;
+  --tag-color: var(--sa-accent);
+  --tag-color-hover: var(--sa-accent-deep);
+  --tag-padding-x: 6px;
+  --tag-padding-y: 1px;
+  --tag-size: 0.84em;
+
+  --code-background: var(--sa-code-bg);
+  --code-size: 0.86em;
+  --code-normal: var(--sa-code-fg);
+  --code-comment: var(--sa-tok-cm);
+  --code-function: var(--sa-tok-fn);
+  --code-important: var(--sa-tok-imp);
+  --code-keyword: var(--sa-tok-kw);
+  --code-operator: var(--sa-ink-muted);
+  --code-property: var(--sa-tok-fn);
+  --code-punctuation: var(--sa-ink-muted);
+  --code-string: var(--sa-tok-str);
+  --code-tag: var(--sa-tok-kw);
+  --code-value: var(--sa-tok-num);
+
+  --callout-border-width: 1px;
+  --callout-padding: 0.72em 1.05em 0.76em 1.15em;
+  --callout-title-weight: 500;
+  --callout-title-size: 0.95em;
+  --callout-content-padding: 0;
+
+  --titlebar-background: var(--sa-chrome-bg);
+  --titlebar-background-focused: var(--sa-chrome-bg);
+  --ribbon-background: var(--sa-chrome-bg);
+  --ribbon-background-collapsed: var(--sa-chrome-bg);
+  --divider-color: var(--sa-glass-border);
+  --divider-color-hover: rgba(var(--sa-accent-rgb), 0.55);
+  --divider-width: 1px;
+  --divider-width-hover: 2px;
+  --status-bar-background: var(--sa-chrome-bg);
+  --status-bar-border-color: var(--sa-glass-border);
+  --status-bar-text-color: var(--sa-ink-semi);
+
+  --tab-container-background: transparent;
+  --tab-background-active: var(--sa-tab-active-bg);
+  --tab-text-color: var(--sa-ink-semi);
+  --tab-text-color-active: var(--sa-ink-strong);
+  --tab-text-color-focused: var(--sa-ink-semi);
+  --tab-text-color-focused-active: var(--sa-ink-strong);
+  --tab-text-color-focused-active-current: var(--sa-ink-strong);
+  --tab-divider-color: transparent;
+  --tab-outline-color: transparent;
+
+  --nav-item-color: var(--sa-ink-semi);
+  --nav-item-color-hover: var(--sa-ink-strong);
+  --nav-item-color-active: var(--sa-nav-active-fg);
+  --nav-item-color-selected: var(--sa-nav-active-fg);
+  --nav-item-background-hover: var(--sa-nav-hover-bg);
+  --nav-item-background-active: var(--sa-nav-active-bg);
+  --nav-item-background-selected: var(--sa-nav-active-bg);
+  --nav-collapse-icon-color: var(--sa-ink-muted);
+  --nav-indentation-guide-color: var(--sa-hair);
+  --nav-heading-color: var(--sa-ink-strong);
+
+  --modal-background: var(--sa-modal-bg);
+  --modal-border-color: var(--sa-glass-border);
+  --modal-border-width: 1px;
+  --prompt-border-color: var(--sa-glass-border);
+  --background-modifier-cover: rgba(10, 18, 30, 0.34);
+
+  --scrollbar-bg: transparent;
+  --scrollbar-thumb-bg: rgba(var(--sa-accent-rgb), 0.22);
+  --scrollbar-active-thumb-bg: rgba(var(--sa-accent-rgb), 0.44);
+
+  --graph-node: var(--sa-accent);
+  --graph-node-unresolved: var(--sa-ink-faint);
+  --graph-node-focused: var(--sa-terracotta);
+  --graph-node-tag: var(--sa-amber);
+  --graph-node-attachment: var(--sa-accent-2);
+  --graph-line: var(--sa-hair-strong);
+  --graph-text: var(--sa-ink);
+
+  --canvas-background: transparent;
+  --canvas-dot-pattern: var(--sa-hair-strong);
+}
+
+/* ---------------------------------------------------------------------------
+   03 全屏无缝液态玻璃工作区（16:10 碧海晴空 / 灰原哀深海完整漫透）
+   --------------------------------------------------------------------------- */
+body.theme-light:not(.is-mobile),
+body.theme-dark:not(.is-mobile) {
+  background-color: var(--sa-stage-fallback) !important;
+  background-image: var(--sa-bg-wash), var(--sa-bg-active) !important;
+  background-size: cover !important;
+  background-position: var(--sa-bg-pos) !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
+
+body.theme-light.sa-no-bg-light {
+  background-image: linear-gradient(155deg, #f8fbfc 0%, #eef5f8 100%) !important;
+  --sa-pane-bg: rgba(255, 255, 255, 0.96);
+  --sa-rail-bg: rgba(246, 250, 252, 0.92);
+  --sa-chrome-bg: rgba(246, 250, 252, 0.94);
+}
+body.theme-dark.sa-no-bg-dark {
+  background-image: linear-gradient(155deg, #16202e 0%, #0e1622 100%) !important;
+  --sa-pane-bg: rgba(22, 31, 44, 0.95);
+  --sa-rail-bg: rgba(16, 24, 36, 0.92);
+  --sa-chrome-bg: rgba(16, 24, 36, 0.94);
+}
+
+.app-container,
+.horizontal-main-container,
+.workspace,
+.workspace-split,
+.workspace-tabs,
+.workspace-tab-container,
+.workspace-leaf,
+.workspace-split.mod-root,
+.workspace-split.mod-root .workspace-tabs,
+.workspace-split.mod-root .workspace-tab-container,
+.workspace-split.mod-root .view-content,
+.workspace-split.mod-root .markdown-reading-view,
+.workspace-split.mod-root .markdown-source-view.mod-cm6,
+.workspace-split.mod-root .markdown-source-view.mod-cm6 .cm-scroller,
+.workspace-split.mod-root .markdown-source-view.mod-cm6 .cm-content,
+.workspace-split.mod-root .markdown-rendered,
+.workspace-split.mod-root .view-header,
+.workspace-split.mod-left-split .view-header,
+.workspace-split.mod-right-split .view-header,
+.workspace-sidedock-vault-profile {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+.titlebar,
+.workspace-tabs.mod-top .workspace-tab-header-container,
+.workspace-split.mod-left-split .workspace-tab-header-container,
+.workspace-split.mod-right-split .workspace-tab-header-container {
+  background: var(--sa-chrome-bg) !important;
+  backdrop-filter: blur(var(--sa-glass-blur)) saturate(var(--sa-glass-sat));
+  -webkit-backdrop-filter: blur(var(--sa-glass-blur)) saturate(var(--sa-glass-sat));
+  border-bottom: 1px solid var(--sa-glass-border) !important;
+}
+
+.workspace-split.mod-root .workspace-leaf-content {
+  background: var(--sa-pane-bg) !important;
+  backdrop-filter: blur(var(--sa-glass-blur)) saturate(var(--sa-glass-sat));
+  -webkit-backdrop-filter: blur(var(--sa-glass-blur)) saturate(var(--sa-glass-sat));
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.workspace-split.mod-left-split,
+.workspace-split.mod-right-split {
+  background: var(--sa-rail-bg) !important;
+  backdrop-filter: blur(calc(var(--sa-glass-blur) * 0.85)) saturate(var(--sa-glass-sat));
+  -webkit-backdrop-filter: blur(calc(var(--sa-glass-blur) * 0.85)) saturate(var(--sa-glass-sat));
+}
+.workspace-split.mod-left-split .workspace-leaf-content,
+.workspace-split.mod-right-split .workspace-leaf-content {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.workspace-sidedock-vault-profile {
+  border-top: 1px solid var(--sa-glass-border) !important;
+  color: var(--sa-ink-strong) !important;
+}
+
+.workspace-ribbon.mod-left {
+  background: var(--sa-chrome-bg) !important;
+  backdrop-filter: blur(calc(var(--sa-glass-blur) * 0.85)) saturate(var(--sa-glass-sat));
+  -webkit-backdrop-filter: blur(calc(var(--sa-glass-blur) * 0.85)) saturate(var(--sa-glass-sat));
+  border-right: 1px solid var(--sa-glass-border) !important;
+}
+body.sa-hide-ribbon .workspace-ribbon.mod-left { display: none !important; }
+
+.status-bar {
+  background: var(--sa-chrome-bg) !important;
+  backdrop-filter: blur(var(--sa-glass-blur)) saturate(var(--sa-glass-sat));
+  -webkit-backdrop-filter: blur(var(--sa-glass-blur)) saturate(var(--sa-glass-sat));
+  border-top: 1px solid var(--sa-glass-border) !important;
+  border-left: 1px solid var(--sa-glass-border) !important;
+  border-radius: 8px 0 0 0;
+  font-size: 0.78em;
+}
+body.sa-hide-status .status-bar { display: none !important; }
+
+.workspace-split.mod-root .view-header { border-bottom: 1px solid var(--sa-hair) !important; }
+.view-header-title,
+.view-header-breadcrumb { font-size: 0.86em; color: var(--sa-ink-muted); }
+
+.workspace-tab-header {
+  border-radius: var(--tab-radius) !important;
+  border: 1px solid transparent !important;
+  margin: 3px 3px !important;
+  transition: background var(--sa-transition), border-color var(--sa-transition);
+}
+.workspace-tab-header::before,
+.workspace-tab-header::after { display: none !important; }
+.workspace-tab-header:hover { background: var(--sa-nav-hover-bg) !important; }
+.workspace-tab-header.is-active {
+  background: var(--sa-tab-active-bg) !important;
+  border-color: var(--sa-tab-active-border) !important;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.08) !important;
+}
+.workspace-tab-header.is-active .workspace-tab-header-inner-title {
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------------------
+   04 正文排印 · 双色专业教辅四级标题体系（高教社 / Springer 风格）
+   --------------------------------------------------------------------------- */
+.markdown-rendered,
+.markdown-source-view.mod-cm6 .cm-content {
+  font-family: var(--sa-font-body) !important;
+  letter-spacing: 0.016em;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+.markdown-rendered p { text-align: justify; }
+
+/* 标题：纯正霞鹜文楷原生合成真粗体（零黑体回退、清晰利落） */
+.inline-title,
+.markdown-rendered :is(h1, h2, h3, h4, h5, h6),
+.markdown-source-view.mod-cm6 [class*="HyperMD-header-"] {
+  font-family: var(--sa-font-heading) !important;
+  font-weight: 700 !important;
+  text-shadow: none;
+}
+
+body:not(.sa-disable-title-center) .inline-title,
+body:not(.sa-disable-title-center) .markdown-rendered h1,
+body:not(.sa-disable-title-center) .markdown-source-view.mod-cm6 .HyperMD-header-1 {
+  text-align: center;
+}
+
+/* 书名 / 章首页居中刊头 */
+.inline-title {
+  letter-spacing: 0.025em;
+  padding-bottom: 0.36em;
+  margin-bottom: 0.72em !important;
+  border-bottom: 1.5px solid rgba(var(--sa-accent-rgb), 0.42);
+}
+
+.markdown-rendered h1,
+.markdown-source-view.mod-cm6 .HyperMD-header-1 {
+  padding-bottom: 0.34em;
+  border-bottom: 1.5px solid rgba(var(--sa-accent-rgb), 0.42);
+}
+.markdown-rendered h1 { margin-top: 0.85em; margin-bottom: 0.85em; }
+
+/* H2：专业教辅「大模块 / 章条」（左 4px 松烟青墨竖标 + 衬线 § 节标 + 渐隐清透青雾条 + 底细线） */
+.markdown-rendered h2,
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-header-2 {
+  background: linear-gradient(90deg, rgba(var(--sa-accent-rgb), 0.11) 0%, rgba(var(--sa-accent-rgb), 0.03) 72%, transparent 100%);
+  border-left: 4px solid var(--sa-accent);
+  border-bottom: 1px solid rgba(var(--sa-accent-rgb), 0.22);
+  padding: 0.30em 0.72em 0.28em 0.78em;
+  border-radius: 0 5px 0 0;
+}
+.markdown-rendered h2 { margin-top: 1.75em; margin-bottom: 0.85em; }
+
+/* H2 默认前置纯衬线 § 节标（不带数字，零错号、不与 #07 / 一、 冲突；编辑当前行时自动让位） */
+.markdown-rendered h2::before,
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-header-2:not(.cm-active)::before {
+  content: "§";
+  font-family: var(--sa-font-num);
+  font-weight: 700;
+  color: var(--sa-accent);
+  opacity: 0.88;
+  margin-right: 0.52em;
+}
+
+/* H3：教辅「专题 / 题型 / 反例条目」（左 2.5px 松烟细标线 + 松烟深青真粗，干脆不抢 H2） */
+.markdown-rendered h3,
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-header-3 {
+  border-left: 2.5px solid rgba(var(--sa-accent-rgb), 0.62);
+  padding-left: 0.60em;
+  color: var(--sa-accent-deep);
+}
+.markdown-rendered h3 { margin-top: 1.45em; margin-bottom: 0.55em; }
+
+/* H4：教辅「考法细分 / 方法子目」（普鲁士蓝紧凑细目） */
+.markdown-rendered h4,
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-header-4 {
+  color: var(--sa-accent-2);
+}
+.markdown-rendered h4 { margin-top: 1.05em; margin-bottom: 0.38em; }
+
+/* 公式计数器始终独立重置，不受章节编号开关影响 */
+.markdown-preview-sizer {
+  counter-reset: sa-eq 0 sa-tbl 0;
+}
+
+/* ---------- 正宗数学教材自动多级编号（§ 1 / 1.1 / 1.1.1；默认关闭，按需全局或单篇 cssclasses: [latex-num] 仅阅读视图启用） ---------- */
+body.sa-enable-numbering .markdown-preview-sizer,
+.latex-num .markdown-preview-sizer {
+  counter-reset: sa-h2 0 sa-h3 0 sa-h4 0 sa-eq 0 sa-tbl 0;
+}
+body.sa-enable-numbering .markdown-preview-sizer > .el-h1,
+.latex-num .markdown-preview-sizer > .el-h1 { counter-set: sa-h2 0 sa-h3 0 sa-h4 0; }
+body.sa-enable-numbering .markdown-preview-sizer > .el-h2,
+.latex-num .markdown-preview-sizer > .el-h2 { counter-increment: sa-h2; counter-set: sa-h3 0 sa-h4 0; }
+body.sa-enable-numbering .markdown-preview-sizer > .el-h3,
+.latex-num .markdown-preview-sizer > .el-h3 { counter-increment: sa-h3; counter-set: sa-h4 0; }
+body.sa-enable-numbering .markdown-preview-sizer > .el-h4,
+.latex-num .markdown-preview-sizer > .el-h4 { counter-increment: sa-h4; }
+
+body.sa-enable-numbering .markdown-preview-sizer > .el-h2 > h2::before,
+.latex-num .markdown-preview-sizer > .el-h2 > h2::before {
+  content: "§ " counter(sa-h2);
+  font-family: var(--sa-font-num);
+  font-weight: 700;
+  color: var(--sa-accent);
+  opacity: 1;
+  margin-right: 0.68em;
+}
+body.sa-enable-numbering .markdown-preview-sizer > .el-h3 > h3::before,
+.latex-num .markdown-preview-sizer > .el-h3 > h3::before {
+  content: counter(sa-h2) "." counter(sa-h3);
+  font-family: var(--sa-font-num);
+  font-weight: 700;
+  color: var(--sa-accent);
+  margin-right: 0.65em;
+}
+body.sa-enable-numbering .markdown-preview-sizer > .el-h4 > h4::before,
+.latex-num .markdown-preview-sizer > .el-h4 > h4::before {
+  content: counter(sa-h2) "." counter(sa-h3) "." counter(sa-h4);
+  font-family: var(--sa-font-num);
+  font-weight: 600;
+  font-size: 0.94em;
+  color: var(--sa-ink-muted);
+  margin-right: 0.60em;
+}
+
+.cm-s-obsidian span.cm-formatting:not(.cm-formatting-list):not(.cm-formatting-task),
+.cm-s-obsidian span.cm-hmd-frontmatter { color: var(--sa-ink-faint); }
+
+/* ---------------------------------------------------------------------------
+   05 纯正霞鹜文楷真粗体 **加粗** · 斜体 · 朱砂下划线 · 6色水彩高亮
+   --------------------------------------------------------------------------- */
+/* 默认档（sa-bold-tint）：普鲁士深靛墨 + 下三分之一极细蓝晕（经典双色数学教材感，醒目且克制耐看） */
+.markdown-rendered strong,
+.markdown-rendered b,
+.cm-s-obsidian .cm-strong {
+  font-family: var(--sa-font-body) !important;
+  font-weight: 700 !important;
+  text-shadow: none;
+  color: var(--sa-bold-fg);
+  background: linear-gradient(transparent 66%, var(--sa-bold-wash) 66%);
+  padding: 0 2.5px;
+  border-radius: 2.5px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* 档位二（sa-bold-iris）：淡鸢尾紫蓝细底纹 + 纯墨真粗（冷调邻近色，雅致不突兀） */
+body.sa-bold-iris .markdown-rendered strong,
+body.sa-bold-iris .markdown-rendered b,
+body.sa-bold-iris .cm-s-obsidian .cm-strong {
+  color: var(--sa-ink-strong);
+  background: linear-gradient(transparent 60%, var(--sa-bold-iris-wash) 60%);
+  padding: 0 2.5px;
+  border-radius: 2.5px;
+}
+
+/* 档位三（sa-bold-vermilion）：朱砂红墨 + 轻绯底纹（强对比批注感） */
+body.sa-bold-vermilion .markdown-rendered strong,
+body.sa-bold-vermilion .markdown-rendered b,
+body.sa-bold-vermilion .cm-s-obsidian .cm-strong {
+  color: var(--sa-vermilion);
+  background: linear-gradient(transparent 62%, var(--sa-bold-vermilion-wash) 62%);
+  padding: 0 2.5px;
+  border-radius: 2.5px;
+}
+
+/* 档位三（sa-bold-ink）：松烟翠青墨真粗文楷（清透无底纹） */
+body.sa-bold-ink .markdown-rendered strong,
+body.sa-bold-ink .markdown-rendered b,
+body.sa-bold-ink .cm-s-obsidian .cm-strong {
+  color: var(--sa-accent-deep);
+  background: none;
+  padding: 0;
+}
+
+/* 档位四（sa-bold-clean）：纯墨真粗文楷（极简零染色） */
+body.sa-bold-clean .markdown-rendered strong,
+body.sa-bold-clean .markdown-rendered b,
+body.sa-bold-clean .cm-s-obsidian .cm-strong {
+  color: var(--sa-ink-strong);
+  background: none;
+  padding: 0;
+}
+
+.markdown-rendered :is(h1, h2, h3, h4, h5, h6, th) strong,
+.markdown-rendered td:first-child strong,
+.cm-s-obsidian [class*="cm-header"].cm-strong,
+.callout-title strong {
+  background: none !important;
+  padding: 0 !important;
+  color: inherit;
+}
+
+.markdown-rendered em,
+.cm-s-obsidian .cm-em {
+  color: var(--sa-accent-2);
+  font-style: italic;
+}
+
+.markdown-rendered a.internal-link,
+.markdown-rendered a.external-link,
+.cm-s-obsidian .cm-hmd-internal-link,
+.cm-s-obsidian .cm-link,
+.cm-s-obsidian .cm-url {
+  text-underline-offset: 0.22em;
+  text-decoration-color: rgba(var(--sa-accent-rgb), 0.42);
+}
+.markdown-rendered a.internal-link:hover,
+.markdown-rendered a.external-link:hover { text-decoration-color: currentColor; }
+
+.markdown-rendered u,
+.markdown-source-view u {
+  text-decoration: none;
+  border-bottom: 1.8px solid var(--sa-underline);
+  background: var(--sa-underline-bg);
+  padding: 0 1px 1px;
+  border-radius: 2px;
+}
+
+.markdown-rendered mark:not([style]),
+.cm-s-obsidian .cm-highlight {
+  color: inherit !important;
+  background: linear-gradient(transparent 36%, var(--sa-mk-yellow) 36%) !important;
+  padding: 0 3px;
+  border-radius: 2.5px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.markdown-rendered mark[style],
+.markdown-source-view mark[style] {
+  color: inherit !important;
+  padding: 0 3px;
+  border-radius: 2.5px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+mark[style*="#fff88f" i],
+mark[style*="#FFF3A3" i] { background: linear-gradient(transparent 36%, var(--sa-mk-yellow) 36%) !important; }
+mark[style*="#90caf9" i],
+mark[style*="#ADCCFF" i] { background: linear-gradient(transparent 36%, var(--sa-mk-blue) 36%) !important; }
+mark[style*="#a5d6a7" i] { background: linear-gradient(transparent 36%, var(--sa-mk-green) 36%) !important; }
+mark[style*="#ef9a9a" i] { background: linear-gradient(transparent 36%, var(--sa-mk-red) 36%) !important; }
+mark[style*="#ce93d8" i] { background: linear-gradient(transparent 36%, var(--sa-mk-purple) 36%) !important; }
+mark[style*="#ffcc80" i] { background: linear-gradient(transparent 36%, var(--sa-mk-orange) 36%) !important; }
+mark[style*="#CACFD9" i] { background: linear-gradient(transparent 36%, var(--sa-mk-gray) 36%) !important; }
+mark[style*="#FFB8EB" i] { background: linear-gradient(transparent 36%, var(--sa-mk-pink) 36%) !important; }
+
+.markdown-rendered blockquote {
+  margin: 0.9em 0 1.05em;
+  padding: 0.6em 1.15em;
+  background: var(--sa-inset-bg);
+  border-left: 3px solid var(--sa-accent);
+  border-radius: 0 8px 8px 0;
+  color: var(--sa-ink-semi);
+}
+.markdown-rendered blockquote > p:first-child { margin-top: 0; }
+.markdown-rendered blockquote > p:last-child { margin-bottom: 0; }
+
+.markdown-rendered hr,
+.markdown-source-view.mod-cm6 .hr hr {
+  border: none;
+  border-top: 1px solid var(--sa-hair-strong);
+  margin: 2em auto;
+}
+
+/* ---------------------------------------------------------------------------
+   06 Callout 语义细边轻雾块（彻底消除 CM6 双层套娃框 · 顶刊 Booktabs 摘要 · Theorem & Proof □）
+   --------------------------------------------------------------------------- */
+/* 清除 Live Preview 外层容器灰框与悬停外圈，让 Callout 直接融入液态玻璃 */
+.markdown-source-view.mod-cm6 .cm-embed-block.cm-callout {
+  padding: 0 !important;
+  margin: 0.95em 0 1.25em !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.markdown-source-view.mod-cm6 .cm-embed-block.cm-callout:hover {
+  box-shadow: none !important;
+}
+.markdown-source-view.mod-cm6 .cm-embed-block.cm-callout > .callout {
+  margin: 0 !important;
+}
+.markdown-source-view.mod-cm6 .cm-embed-block.cm-callout .edit-block-button {
+  top: 7px;
+  right: 7px;
+  opacity: 0;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--sa-ink-faint);
+  transition: opacity var(--sa-transition), color var(--sa-transition);
+}
+.markdown-source-view.mod-cm6 .cm-embed-block.cm-callout:hover .edit-block-button {
+  opacity: 0.55;
+}
+.markdown-source-view.mod-cm6 .cm-embed-block.cm-callout .edit-block-button:hover {
+  opacity: 1;
+  color: var(--sa-accent);
+}
+
+.callout {
+  --callout-color: var(--sa-c-accent);
+  background: rgba(var(--callout-color), var(--sa-c-bg-alpha));
+  border: 1px solid rgba(var(--callout-color), 0.14);
+  border-left: 3px solid rgb(var(--callout-color));
+  border-radius: 0 7px 7px 0;
+  margin: 0.95em 0 1.2em;
+  padding: 0.78em 1.15em 0.82em 1.2em;
+  box-shadow: none;
+}
+.callout-title {
+  color: rgb(var(--callout-color));
+  gap: 7px;
+  font-weight: 700;
+  font-size: 0.94em;
+  align-items: center;
+}
+.callout-icon svg.svg-icon {
+  width: 15px;
+  height: 15px;
+  opacity: 0.82;
+}
+.callout-content {
+  font-size: 0.96em;
+}
+.callout-content > p:first-child,
+.callout-content > ul:first-child,
+.callout-content > ol:first-child { margin-top: 0.42em; }
+.callout-content > p:last-child,
+.callout-content > ul:last-child,
+.callout-content > ol:last-child { margin-bottom: 0; }
+
+/* Abstract / Summary / TLDR：无白卡片套娃，纯正 LaTeX 顶刊上下双细线通透摘要 */
+.callout[data-callout="abstract"],
+.callout[data-callout="summary"],
+.callout[data-callout="tldr"] {
+  --callout-color: var(--sa-c-accent);
+  margin: 0.95em 0 1.35em;
+  padding: 0.85em 1.25em 0.92em;
+  background: rgba(var(--sa-accent-rgb), 0.045);
+  border: none;
+  border-top: 1.4px solid rgba(var(--sa-accent-rgb), 0.40);
+  border-bottom: 1.4px solid rgba(var(--sa-accent-rgb), 0.40);
+  border-radius: 0;
+}
+.callout[data-callout="abstract"] .callout-title,
+.callout[data-callout="summary"] .callout-title,
+.callout[data-callout="tldr"] .callout-title {
+  justify-content: center;
+  color: var(--sa-accent-deep);
+  letter-spacing: 0.09em;
+  padding-bottom: 0.48em;
+  margin-bottom: 0.42em;
+  border-bottom: 1px dashed rgba(var(--sa-accent-rgb), 0.20);
+}
+.callout[data-callout="abstract"] .callout-icon,
+.callout[data-callout="summary"] .callout-icon,
+.callout[data-callout="tldr"] .callout-icon {
+  color: var(--sa-accent);
+  opacity: 0.72;
+}
+
+.callout[data-callout="theorem"],
+.callout[data-callout="lemma"],
+.callout[data-callout="proposition"],
+.callout[data-callout="corollary"] {
+  --callout-color: var(--sa-c-accent);
+  background: rgba(var(--sa-accent-rgb), 0.055);
+  border: 1px solid rgba(var(--sa-accent-rgb), 0.16);
+  border-left: 3px solid var(--sa-accent);
+  border-radius: 0 7px 7px 0;
+}
+.callout[data-callout="proof"] {
+  --callout-color: var(--sa-c-quote);
+  background: transparent;
+  border: none;
+  border-left: 2px dashed var(--sa-hair-strong);
+  border-radius: 0;
+  padding: 0.2em 0.5em 0.35em 1.15em;
+}
+.callout[data-callout="proof"] .callout-content::after {
+  content: "□";
+  display: block;
+  text-align: right;
+  color: var(--sa-accent);
+  margin-top: -0.35em;
+}
+
+.callout[data-callout="note"], .callout[data-callout="info"] { --callout-color: var(--sa-c-info); }
+.callout[data-callout="tip"], .callout[data-callout="hint"], .callout[data-callout="important"], .callout[data-callout="success"], .callout[data-callout="check"] { --callout-color: var(--sa-c-tip); }
+.callout[data-callout="warning"], .callout[data-callout="caution"], .callout[data-callout="attention"], .callout[data-callout="question"] { --callout-color: var(--sa-c-warn); }
+.callout[data-callout="danger"], .callout[data-callout="error"], .callout[data-callout="bug"], .callout[data-callout="fail"] { --callout-color: var(--sa-c-danger); }
+.callout[data-callout="example"] { --callout-color: var(--sa-c-purple); }
+.callout[data-callout="quote"], .callout[data-callout="cite"] { --callout-color: var(--sa-c-quote); }
+
+/* ---------------------------------------------------------------------------
+   07 数学公式块（书本级无框居中 + 默认右侧自动编号 + 横向滚动）与 Mermaid
+   --------------------------------------------------------------------------- */
+.markdown-rendered mjx-container[display="true"],
+.markdown-source-view .math-block mjx-container[display="true"] {
+  position: relative;
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.55em 2.8em 0.55em 1.2em;
+  margin: 0.75em 0 !important;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+}
+
+.markdown-rendered mjx-container,
+.markdown-source-view mjx-container { color: var(--sa-ink-strong); }
+
+body:not(.sa-disable-eq-numbering) .markdown-preview-sizer mjx-container[display="true"] { counter-increment: sa-eq; }
+body:not(.sa-disable-eq-numbering) .markdown-preview-sizer mjx-container[display="true"]::after {
+  content: "(" counter(sa-eq) ")";
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--sa-font-num);
+  font-size: 0.88em;
+  color: var(--sa-ink-muted);
+  pointer-events: none;
+}
+
+.cm-s-obsidian .cm-math,
+.cm-s-obsidian .cm-formatting-math { font-family: var(--sa-font-mono); color: var(--sa-accent); }
+.cm-s-obsidian .cm-formatting-math { color: var(--sa-ink-faint); }
+
+.markdown-rendered .mermaid,
+.markdown-source-view .mermaid {
+  display: flex;
+  justify-content: center;
+  margin: 1.15em 0;
+  padding: 12px;
+  background: var(--sa-inset-bg);
+  border: 1px solid var(--sa-inset-border);
+  border-radius: 9px;
+}
+.mermaid svg { max-width: 100%; height: auto; }
+
+/* ---------------------------------------------------------------------------
+   08 LaTeX 顶刊 Booktabs 三线表 & 轻松记宽表
+   --------------------------------------------------------------------------- */
+.markdown-rendered .el-table,
+.markdown-source-view .cm-table-widget .table-wrapper { overflow-x: auto; }
+
+.markdown-rendered table,
+.markdown-source-view .cm-table-widget table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.1em 0 1.3em;
+  font-size: 0.92em;
+  line-height: 1.66;
+  border-top: 1.6px solid var(--sa-booktabs-heavy) !important;
+  border-bottom: 1.6px solid var(--sa-booktabs-heavy) !important;
+  border-left: none !important;
+  border-right: none !important;
+}
+.markdown-rendered thead th,
+.markdown-source-view .cm-table-widget thead th {
+  padding: 8px 11px;
+  text-align: left;
+  font-weight: 700;
+  color: var(--sa-ink-strong);
+  background: rgba(var(--sa-accent-rgb), 0.08) !important;
+  border: none !important;
+  border-bottom: 0.9px solid var(--sa-booktabs-mid) !important;
+}
+.markdown-rendered tbody td,
+.markdown-source-view .cm-table-widget tbody td {
+  padding: 8px 11px;
+  vertical-align: top;
+  border: none !important;
+  border-bottom: 0.65px solid var(--sa-booktabs-row) !important;
+}
+.markdown-rendered tbody tr:last-child td,
+.markdown-source-view .cm-table-widget tbody tr:last-child td { border-bottom: none !important; }
+.markdown-rendered tbody tr:hover td { background: rgba(var(--sa-accent-rgb), 0.045); }
+
+/* ---------------------------------------------------------------------------
+   09 LaTeX 多级列表（默认直出）· 呼吸间距 · 自定义任务打卡
+   --------------------------------------------------------------------------- */
+.markdown-rendered ol > li,
+.markdown-rendered ul > li { margin-block: 0.50em; }
+.markdown-rendered li > ul > li,
+.markdown-rendered li > ol > li { margin-block: 0.28em; }
+
+body:not(.sa-disable-latex-lists) .markdown-rendered ul ul { list-style-type: "–  "; }
+body:not(.sa-disable-latex-lists) .markdown-rendered ul ul ul { list-style-type: "◦  "; }
+body:not(.sa-disable-latex-lists) .markdown-rendered ul ul > li::marker {
+  color: var(--sa-accent-2);
+  font-weight: 600;
+}
+
+body:not(.sa-disable-latex-lists) .markdown-rendered ol ol {
+  counter-reset: sa-ola;
+  list-style: none;
+}
+body:not(.sa-disable-latex-lists) .markdown-rendered ol ol > li {
+  counter-increment: sa-ola;
+  position: relative;
+}
+body:not(.sa-disable-latex-lists) .markdown-rendered ol ol > li::before {
+  content: "(" counter(sa-ola, lower-alpha) ")";
+  position: absolute;
+  left: -1.65em;
+  font-family: var(--sa-font-num);
+  color: var(--sa-accent);
+  font-weight: 600;
+}
+
+.markdown-rendered ol > li::marker {
+  color: var(--sa-accent);
+  font-family: var(--sa-font-num);
+  font-weight: 600;
+}
+.cm-s-obsidian .cm-formatting-list-ol { color: var(--sa-accent); font-weight: 600; }
+
+input[type="checkbox"] { border-width: 1.5px; border-radius: var(--checkbox-radius); }
+.markdown-rendered li.task-list-item[data-task]:not([data-task=" "]):not([data-task="x"]):not([data-task="X"]),
+.markdown-source-view .HyperMD-task-line[data-task]:not([data-task=" "]):not([data-task="x"]):not([data-task="X"]) {
+  text-decoration: none;
+  color: var(--sa-ink);
+}
+
+/* ---------------------------------------------------------------------------
+   10 行内代码与代码块（精致冷青微边框融入正文）
+   --------------------------------------------------------------------------- */
+.markdown-rendered :not(pre) > code,
+.cm-s-obsidian span.cm-inline-code {
+  font-family: var(--sa-font-mono);
+  font-size: 0.85em;
+  color: var(--sa-inline-code-fg);
+  background: var(--sa-inline-code-bg);
+  box-shadow: inset 0 0 0 1px var(--sa-inline-code-border);
+  border: none;
+  padding: 1.5px 6px;
+  border-radius: 4.5px;
+}
+
+.markdown-rendered pre,
+.markdown-source-view.mod-cm6 .HyperMD-codeblock-bg { background: var(--sa-code-bg) !important; }
+.markdown-rendered pre {
+  border: 1px solid var(--sa-code-border);
+  border-radius: var(--code-radius);
+  padding: 0.9em 1.15em;
+}
+
+/* ---------------------------------------------------------------------------
+   11 YAML 属性面板 · 文件树 · 弹窗与滚动条
+   --------------------------------------------------------------------------- */
+.nav-files-container { padding: 6px 8px 12px 12px !important; }
+.nav-file-title,
+.nav-folder-title,
+.tree-item-self {
+  font-family: var(--sa-font-ui) !important;
+  border-radius: 7px !important;
+  font-size: 0.91em;
+  transition: background var(--sa-transition), color var(--sa-transition);
+}
+.nav-file-title.is-active,
+.tree-item-self.is-active {
+  box-shadow: inset 3px 0 0 var(--sa-accent);
+  font-weight: 700;
+}
+
+/* 极简 LaTeX 档案刊眉式 YAML 属性栏（无厚白框、零边界割裂、悬停浮现添加按钮） */
+body:not(.sa-disable-compact-props) .metadata-container {
+  --metadata-background: transparent;
+  --metadata-padding: 0;
+  --metadata-gap: 1px;
+  --metadata-border-width: 0;
+  --metadata-divider-width: 0;
+  --metadata-property-padding: 1px 0;
+  --metadata-property-background: transparent;
+  --metadata-property-background-hover: rgba(var(--sa-accent-rgb), 0.05);
+  --metadata-property-background-active: rgba(var(--sa-accent-rgb), 0.08);
+  --metadata-label-font-size: 0.82em;
+  --metadata-input-font-size: 0.84em;
+  --metadata-input-height: 24px;
+  --metadata-label-width: 7.4em;
+  --metadata-label-text-color: var(--sa-ink-faint);
+  --metadata-input-text-color: var(--sa-ink-semi);
+  --pill-background: rgba(var(--sa-accent-rgb), 0.09);
+  --pill-background-hover: rgba(var(--sa-accent-rgb), 0.16);
+  --pill-border-color: rgba(var(--sa-accent-rgb), 0.18);
+  --pill-border-width: 1px;
+  --pill-color: var(--sa-accent-deep);
+  --pill-radius: 4px;
+  --pill-padding-x: 6px;
+  --pill-padding-y: 1px;
+
+  background: transparent !important;
+  border: none !important;
+  border-top: 1px solid var(--sa-hair) !important;
+  border-bottom: 1px solid var(--sa-hair) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0.36em 0.15em 0.42em !important;
+  margin-block: 0 1.45em !important;
+}
+body:not(.sa-disable-compact-props) .metadata-properties-heading {
+  font-size: 0.74em;
+  letter-spacing: 0.10em;
+  color: var(--sa-ink-faint);
+  margin-bottom: 3px;
+  padding: 0 2px;
+  opacity: 0.68;
+  transition: opacity var(--sa-transition);
+}
+body:not(.sa-disable-compact-props) .metadata-container:hover .metadata-properties-heading {
+  opacity: 1;
+}
+body:not(.sa-disable-compact-props) .metadata-property {
+  padding-block: 0;
+  min-height: 25px;
+  align-items: baseline;
+}
+body:not(.sa-disable-compact-props) .metadata-property-key {
+  font-family: var(--sa-font-mono);
+  font-size: 0.80em;
+  gap: 5px;
+}
+body:not(.sa-disable-compact-props) .metadata-property-icon {
+  opacity: 0.46;
+  transform: scale(0.84);
+}
+body:not(.sa-disable-compact-props) .metadata-property-value {
+  font-size: 0.85em;
+  line-height: 1.55;
+}
+body:not(.sa-disable-compact-props) .metadata-property-value .multi-select-pill {
+  font-size: 0.86em;
+  line-height: 1.35;
+}
+body:not(.sa-disable-compact-props) .metadata-property-value .multi-select-pill-remove-button {
+  opacity: 0.38;
+}
+body:not(.sa-disable-compact-props) .metadata-property-value .multi-select-pill:hover .multi-select-pill-remove-button {
+  opacity: 0.90;
+}
+body:not(.sa-disable-compact-props) .metadata-add-button {
+  opacity: 0;
+  max-height: 0;
+  padding-block: 0 !important;
+  margin: 0 !important;
+  overflow: hidden;
+  font-size: 0.78em;
+  color: var(--sa-ink-faint);
+  transition: opacity var(--sa-transition), max-height var(--sa-transition), padding var(--sa-transition);
+}
+body:not(.sa-disable-compact-props) .metadata-container:hover .metadata-add-button,
+body:not(.sa-disable-compact-props) .metadata-container:focus-within .metadata-add-button {
+  opacity: 0.78;
+  max-height: 30px;
+  padding-block: 4px !important;
+}
+
+.modal,
+.prompt,
+.menu,
+.suggestion-container,
+.popover.hover-popover {
+  background: var(--sa-modal-bg) !important;
+  backdrop-filter: blur(26px) saturate(135%);
+  -webkit-backdrop-filter: blur(26px) saturate(135%);
+  border: 1px solid var(--sa-glass-border) !important;
+  box-shadow: var(--sa-pop-shadow) !important;
+}
+.popover.hover-popover { background: var(--sa-popover-bg) !important; border-radius: 11px; }
+
+button.mod-cta { background-color: var(--sa-accent); color: #ffffff; box-shadow: none; }
+button.mod-cta:hover { background-color: var(--sa-accent-deep); }
+
+.markdown-rendered img:not(.emoji),
+.markdown-source-view img:not(.emoji) { border-radius: var(--image-radius); }
+.markdown-rendered p > img:only-child,
+.markdown-rendered .internal-embed.image-embed { display: block; margin-inline: auto; }
+
+body:not(.native-scrollbars) ::-webkit-scrollbar { width: 8px; height: 8px; }
+body:not(.native-scrollbars) ::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
